@@ -54,7 +54,7 @@ php artisan vendor:publish --tag=lararoi-config
 Everything works out of the box with the free VIES providers and the cache on.
 The keys you are most likely to touch (full list in `configuration.md`):
 
-- **`providers_order`** — order providers are tried (env `PROVIDERS_ORDER`,
+- **`providers_order`** — order providers are tried (env `LARAROI_PROVIDERS_ORDER`,
   comma-separated). Defaults to VIES first.
 - **`cache.enabled`** / **`cache.ttl`** — the TTL cache (default on, `86400`s).
 - **`tracking.enabled`** — the tracking kill-switch (default **`false`** — see

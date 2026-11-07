@@ -65,7 +65,8 @@ class VerificationResultMapperRegistry
             return $this->registered[$consumer];
         }
 
-        $mapperClass = config("lararoi.consumers.{$consumer}.mapper");
+        // Explicit default (AID-1885): an absent mapper is the identity mapper.
+        $mapperClass = config("lararoi.consumers.{$consumer}.mapper", null);
 
         if ($mapperClass === null) {
             return $this->default;

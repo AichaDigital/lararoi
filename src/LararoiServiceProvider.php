@@ -25,6 +25,7 @@ use Aichadigital\Lararoi\Services\VatProviderManager;
 use Aichadigital\Lararoi\Services\VatVerificationService;
 use Aichadigital\Lararoi\Services\VerificationResultMapperRegistry;
 use Aichadigital\Lararoi\Services\VerificationTracker;
+use Aichadigital\Lararoi\Support\LararoiConfig;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -76,18 +77,18 @@ class LararoiServiceProvider extends PackageServiceProvider
 
             // Register FREE providers
             $manager->register('vies_rest', new ViesRestProvider);
-            $manager->register('vies_soap', new ViesSoapProvider($config['vies']['test_mode'] ?? false));
-            $manager->register('isvat', new IsvatProvider($config['provider_config']['isvat']['use_live'] ?? false));
+            $manager->register('vies_soap', new ViesSoapProvider(LararoiConfig::viesTestMode()));
+            $manager->register('isvat', new IsvatProvider(LararoiConfig::isvatUseLive()));
 
             // Register PAID providers when enabled (defaults true) and an API key is set.
             // enabled gates explicit activation; api_key enables the transport.
             $vatlayerConfig = $config['provider_config']['vatlayer'] ?? [];
-            if (($vatlayerConfig['enabled'] ?? true) && isset($vatlayerConfig['api_key']) && $vatlayerConfig['api_key'] !== '') {
+            if (LararoiConfig::providerEnabled('vatlayer') && isset($vatlayerConfig['api_key']) && $vatlayerConfig['api_key'] !== '') {
                 $manager->register('vatlayer', new VatlayerProvider($vatlayerConfig['api_key']));
             }
 
             $viesapiConfig = $config['provider_config']['viesapi'] ?? [];
-            if (($viesapiConfig['enabled'] ?? true) && isset($viesapiConfig['api_key']) && $viesapiConfig['api_key'] !== '') {
+            if (LararoiConfig::providerEnabled('viesapi') && isset($viesapiConfig['api_key']) && $viesapiConfig['api_key'] !== '') {
                 $manager->register('viesapi', new ViesApiProvider(
                     $viesapiConfig['api_key'],
                     $viesapiConfig['api_secret'] ?? null,

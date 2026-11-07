@@ -7,6 +7,23 @@ use Aichadigital\Lararoi\Services\VatProviderManager;
 return [
     /*
     |--------------------------------------------------------------------------
+    | Environment variable names
+    |--------------------------------------------------------------------------
+    |
+    | Every variable is read under its LARAROI_ name first. The unprefixed
+    | names of earlier releases (CACHE_TTL, API_TIMEOUT, VATLAYER_KEY, ...) are
+    | still honoured as a fallback but deprecated: they collide with the host
+    | application's own variables (a CACHE_TTL meant for the app's cache would
+    | silently drive lararoi's). They will stop being read in 2.0.
+    |
+    | Values are parsed at the read point (Support\LararoiConfig): "3600" is
+    | read as an integer, "false"/"off" as false, and a value that cannot be
+    | parsed fails loud instead of falling back to the default.
+    |
+    */
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache Configuration
     |--------------------------------------------------------------------------
     |
@@ -27,7 +44,7 @@ return [
         | Default: true
         |
         */
-        'enabled' => env('CACHE_ENABLED', true),
+        'enabled' => env('LARAROI_CACHE_ENABLED', env('CACHE_ENABLED', true)),
 
         /*
         |--------------------------------------------------------------------------
@@ -43,7 +60,7 @@ return [
         | Default: 24 hours (86400 seconds)
         |
         */
-        'ttl' => env('CACHE_TTL', 86400),
+        'ttl' => env('LARAROI_CACHE_TTL', env('CACHE_TTL', 86400)),
     ],
 
     /*
@@ -57,7 +74,7 @@ return [
     | Default: 15 seconds
     |
     */
-    'timeout' => env('API_TIMEOUT', 15),
+    'timeout' => env('LARAROI_API_TIMEOUT', env('API_TIMEOUT', 15)),
 
     /*
     |--------------------------------------------------------------------------
@@ -79,7 +96,7 @@ return [
     | Default order: Official VIES first, then REST alternative, then free fallback
     |
     */
-    'providers_order' => ($providersOrder = env('PROVIDERS_ORDER'))
+    'providers_order' => ($providersOrder = env('LARAROI_PROVIDERS_ORDER', env('PROVIDERS_ORDER')))
         ? array_map('trim', explode(',', (string) $providersOrder))
         : VatProviderManager::DEFAULT_PROVIDER_ORDER,
 
@@ -101,7 +118,7 @@ return [
         | Useful for development and testing.
         |
         */
-        'test_mode' => env('VIES_TEST_MODE', false),
+        'test_mode' => env('LARAROI_VIES_TEST_MODE', env('VIES_TEST_MODE', false)),
     ],
 
     /*
@@ -119,19 +136,19 @@ return [
     */
     'provider_config' => [
         'vatlayer' => [
-            'enabled' => env('VATLAYER_ENABLED', true),
-            'api_key' => env('VATLAYER_KEY'),
+            'enabled' => env('LARAROI_VATLAYER_ENABLED', env('VATLAYER_ENABLED', true)),
+            'api_key' => env('LARAROI_VATLAYER_KEY', env('VATLAYER_KEY')),
         ],
 
         'viesapi' => [
-            'enabled' => env('VIESAPI_ENABLED', true),
-            'api_key' => env('VIESAPI_KEY'),
-            'api_secret' => env('VIESAPI_SECRET'), // Second value if provided
-            'ip' => env('VIESAPI_IP'), // IP for whitelist/configuration
+            'enabled' => env('LARAROI_VIESAPI_ENABLED', env('VIESAPI_ENABLED', true)),
+            'api_key' => env('LARAROI_VIESAPI_KEY', env('VIESAPI_KEY')),
+            'api_secret' => env('LARAROI_VIESAPI_SECRET', env('VIESAPI_SECRET')), // Second value if provided
+            'ip' => env('LARAROI_VIESAPI_IP', env('VIESAPI_IP')), // IP for whitelist/configuration
         ],
 
         'isvat' => [
-            'use_live' => env('ISVAT_USE_LIVE', false),
+            'use_live' => env('LARAROI_ISVAT_USE_LIVE', env('ISVAT_USE_LIVE', false)),
         ],
     ],
 
@@ -142,7 +159,7 @@ return [
     |
     | Configuration for the VAT verification model.
     |
-    | Supply your own model via VAT_VERIFICATION_MODEL (or the 'class' key);
+    | Supply your own model via LARAROI_VAT_VERIFICATION_MODEL (or the 'class' key);
     | it must implement VatVerificationModelInterface.
     |
     | Example:
@@ -154,14 +171,14 @@ return [
     'models' => [
         'vat_verification' => [
             // Model class to use (must implement VatVerificationModelInterface)
-            'class' => env('VAT_VERIFICATION_MODEL', VatVerification::class),
+            'class' => env('LARAROI_VAT_VERIFICATION_MODEL', env('VAT_VERIFICATION_MODEL', VatVerification::class)),
         ],
 
         // Swappable tracking model (ADR-002 D3). Must implement
         // VerificationQueryModelInterface. A consumer that needs a different
         // store swaps the model here instead of renaming lararoi's tables.
         'verification_query' => [
-            'class' => env('VERIFICATION_QUERY_MODEL', VerificationQuery::class),
+            'class' => env('LARAROI_VERIFICATION_QUERY_MODEL', env('VERIFICATION_QUERY_MODEL', VerificationQuery::class)),
         ],
     ],
 

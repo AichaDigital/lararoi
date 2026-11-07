@@ -54,15 +54,15 @@ by APILayer, but the lararoi provider key is `vatlayer`).
 
 ## Configuration (real keys — `config/lararoi.php`)
 
-- `cache.enabled` (env `CACHE_ENABLED`), `cache.ttl` (`CACHE_TTL`)
-- `timeout` (`API_TIMEOUT`)
-- `providers_order` (`PROVIDERS_ORDER`, comma-separated)
-- `vies.test_mode` (`VIES_TEST_MODE`)
+- `cache.enabled` (env `LARAROI_CACHE_ENABLED`), `cache.ttl` (`LARAROI_CACHE_TTL`)
+- `timeout` (`LARAROI_API_TIMEOUT`)
+- `providers_order` (`LARAROI_PROVIDERS_ORDER`, comma-separated)
+- `vies.test_mode` (`LARAROI_VIES_TEST_MODE`)
 - `provider_config.vatlayer.{enabled,api_key}`,
   `provider_config.viesapi.{enabled,api_key,api_secret,ip}`,
   `provider_config.isvat.use_live`
-- `models.vat_verification.class` (`VAT_VERIFICATION_MODEL`),
-  `models.verification_query.class` (`VERIFICATION_QUERY_MODEL`)
+- `models.vat_verification.class` (`LARAROI_VAT_VERIFICATION_MODEL`),
+  `models.verification_query.class` (`LARAROI_VERIFICATION_QUERY_MODEL`)
 - `tracking.enabled` (`LARAROI_TRACKING_ENABLED`, default `false`)
 - `consumers.<key>.{retention_days, mapper}` — the retention allow-list (config-only)
 

@@ -3,6 +3,7 @@
 namespace Aichadigital\Lararoi\Models;
 
 use Aichadigital\Lararoi\Contracts\VatVerificationModelInterface;
+use Aichadigital\Lararoi\Support\LararoiConfig;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -53,7 +54,7 @@ class VatVerification extends Model implements VatVerificationModelInterface
             return true;
         }
 
-        $ttl = config('lararoi.cache.ttl', 86400); // 24 hours by default
+        $ttl = LararoiConfig::cacheTtl();
         $expiresAt = $this->verified_at->addSeconds($ttl);
 
         return now()->isAfter($expiresAt);
@@ -164,7 +165,7 @@ class VatVerification extends Model implements VatVerificationModelInterface
      */
     public function scopeExpired($query)
     {
-        $ttl = config('lararoi.cache.ttl', 86400);
+        $ttl = LararoiConfig::cacheTtl();
         $expirationDate = now()->subSeconds($ttl);
 
         return $query->where('verified_at', '<', $expirationDate);

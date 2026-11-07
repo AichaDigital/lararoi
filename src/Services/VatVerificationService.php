@@ -8,6 +8,7 @@ use Aichadigital\Lararoi\Contracts\VerificationTrackerInterface;
 use Aichadigital\Lararoi\Exceptions\ApiUnavailableException;
 use Aichadigital\Lararoi\Exceptions\VatVerificationException;
 use Aichadigital\Lararoi\Models\VatVerification;
+use Aichadigital\Lararoi\Support\LararoiConfig;
 use Aichadigital\Lararoi\Support\VatFormat;
 use Aichadigital\Lararoi\ValueObjects\VerificationContext;
 use Illuminate\Database\Eloquent\Model;
@@ -89,7 +90,7 @@ class VatVerificationService implements VatVerificationServiceInterface
             ], 'fresh'));
         }
 
-        $cacheEnabled = $this->config['cache']['enabled'] ?? true;
+        $cacheEnabled = LararoiConfig::cacheEnabled();
 
         // If cache is disabled, skip to direct verification (most agnostic mode)
         if (! $cacheEnabled) {
@@ -177,7 +178,7 @@ class VatVerificationService implements VatVerificationServiceInterface
      */
     protected function finish(?VerificationContext $context, array $response): array
     {
-        if ($context === null || ! (bool) config('lararoi.tracking.enabled', false)) {
+        if ($context === null || ! LararoiConfig::trackingEnabled()) {
             return $response;
         }
 
@@ -340,7 +341,7 @@ class VatVerificationService implements VatVerificationServiceInterface
      */
     protected function isCacheExpired(array $cached): bool
     {
-        $ttl = $this->config['cache']['ttl'] ?? 86400;
+        $ttl = LararoiConfig::cacheTtl();
         $cachedAt = $cached['cached_at'] ?? 0;
 
         return time() - $cachedAt > $ttl;
@@ -351,7 +352,7 @@ class VatVerificationService implements VatVerificationServiceInterface
      */
     protected function updateCache(string $key, array $data): void
     {
-        $ttl = $this->config['cache']['ttl'] ?? 86400;
+        $ttl = LararoiConfig::cacheTtl();
         $data['cached_at'] = time();
 
         Cache::put($key, $data, $ttl);

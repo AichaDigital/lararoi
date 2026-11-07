@@ -89,7 +89,9 @@ class ListProvidersCommand extends Command
         $this->info('📊 Configured fallback order:');
         $this->line('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
-        $order = \config('lararoi.providers_order', []);
+        // The manager already resolved the order with its default (AID-1885):
+        // reading config here with `[]` showed an empty list when the key was absent.
+        $order = $this->providerManager->getProviderOrder();
         foreach ($order as $index => $providerName) {
             $provider = $providers->get($providerName);
             $status = $provider && $provider->isAvailable()

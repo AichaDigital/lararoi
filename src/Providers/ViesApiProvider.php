@@ -4,6 +4,7 @@ namespace Aichadigital\Lararoi\Providers;
 
 use Aichadigital\Lararoi\Contracts\VatProviderInterface;
 use Aichadigital\Lararoi\Exceptions\ApiUnavailableException;
+use Aichadigital\Lararoi\Support\LararoiConfig;
 use Aichadigital\Lararoi\Support\VatFormat;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -33,7 +34,7 @@ class ViesApiProvider implements VatProviderInterface
         $this->apiKey = $apiKey ?? $config['api_key'] ?? null;
         $this->apiSecret = $apiSecret ?? $config['api_secret'] ?? null;
         $this->ip = $ip ?? $config['ip'] ?? null;
-        $this->timeout = $timeout ?? config('lararoi.timeout', 15);
+        $this->timeout = $timeout ?? LararoiConfig::timeout();
     }
 
     public function verify(string $vatNumber, string $countryCode): array

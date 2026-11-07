@@ -4,6 +4,26 @@ All notable changes to `lararoi` will be documented in this file.
 
 ## [Unreleased]
 
+Targets **v1.2.0** (minor): adds public surface — `Support\LararoiConfig`, `Exceptions\InvalidConfigurationException` and the `LARAROI_` environment variable names. No schema change; configs published by v0.5.0 and v1.0.0 keep working unchanged.
+
+### Fixed
+- **A `config/lararoi.php` published by an older release keeps working after `composer update` + `php artisan migrate`, with no re-publish** (AID-1885, CONSTITUTION §13.5). Every `lararoi.*` read now carries its own default at the read point: the per-consumer mapper read gained an explicit `null` default, and `lararoi:dev:list-providers` shows the order the provider manager actually resolved instead of an empty list when `providers_order` is absent. Retired keys (`logging`, `models.vat_verification.primary_key`/`foreign_key`) are ignored.
+
+- **A numeric value from `.env` no longer crashes the cache** (AID-1885). `CACHE_TTL=3600` reached `Carbon::addSeconds()` as the string `"3600"` and threw a `TypeError` in `VatVerification::isExpired()`, so any consumer with that line in its `.env` broke every cached verification. Every scalar setting (`cache.enabled`, `cache.ttl`, `timeout`, `tracking.enabled`, `vies.test_mode`, `provider_config.*.enabled`, `provider_config.isvat.use_live`) is now read through `Support\LararoiConfig`, which parses it at the read point: integers accept `3600`/`"3600"` and throw the new `InvalidConfigurationException` (naming the key, never the value) on anything else; booleans accept `true/false`, `1/0`, `on/off`, `yes/no`, and any other scalar keeps its 1.x reading (PHP truthiness) with a one-time warning in the log.
+
+### Deprecated
+- **Unprefixed environment variable names.** Every variable is now read as `LARAROI_<NAME>` first (`LARAROI_CACHE_TTL`, `LARAROI_API_TIMEOUT`, `LARAROI_VATLAYER_KEY`, ...); the old names (`CACHE_TTL`, `API_TIMEOUT`, `VATLAYER_KEY`, ...) are still read as a fallback and stop being read in 2.0. They collide with the host application's own variables. A config published by an earlier release keeps reading the names it was written with.
+
+### Planned for 2.0
+- Stop reading the unprefixed environment variable names (only `LARAROI_*` remains).
+- Reject unrecognised boolean values with `InvalidConfigurationException` instead of reading them by PHP truthiness.
+
+### Tests
+- Published-config compatibility: the v0.5.0 file (the one ArabeConAicha published) and the v1.0.0 file are frozen as fixtures and booted against the current code, both merged and alone; behaviour must be the defaults.
+- Mechanical guards: a `config('lararoi.…')` read without a default, or a raw read of a typed scalar setting outside `Support\LararoiConfig`, in `src/` or `database/` fails the suite.
+- Environment values: a numeric-string TTL from the environment is booted through the package config and the v0.5.0/v1.0.0 published files, verified, cached and expired (red with the TypeError when the fix is removed); `LARAROI_` names win over the deprecated ones, which still work.
+- STD-005 upgrade path: `tests/Contract/release-migration-manifest.json` (`upgrade_base` 1.0.0 + sha256 per shipped migration), an immutability test, and a MySQL-gated upgrade test from v1.0.0 to HEAD with four cases (populated, empty, idempotent, indexes).
+
 ## [v1.1.0] - 2026-07-11
 
 ### Added
