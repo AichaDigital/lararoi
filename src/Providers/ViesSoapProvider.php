@@ -4,6 +4,7 @@ namespace Aichadigital\Lararoi\Providers;
 
 use Aichadigital\Lararoi\Contracts\VatProviderInterface;
 use Aichadigital\Lararoi\Exceptions\ApiUnavailableException;
+use Aichadigital\Lararoi\Support\LararoiConfig;
 use Aichadigital\Lararoi\Support\VatFormat;
 use Illuminate\Support\Facades\Log;
 use SoapClient;
@@ -29,7 +30,7 @@ class ViesSoapProvider implements VatProviderInterface
             ? 'https://ec.europa.eu/taxation_customs/vies/checkVatTestService.wsdl'
             : 'https://ec.europa.eu/taxation_customs/vies/checkVatService.wsdl';
 
-        $timeout = config('lararoi.timeout', 15);
+        $timeout = LararoiConfig::timeout();
 
         try {
             $client = $this->makeClient($wsdl, [

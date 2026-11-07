@@ -35,42 +35,42 @@ Add to `.env` file:
 # Cache Configuration
 # ============================================
 # Enable/disable caching (default: true)
-CACHE_ENABLED=true
+LARAROI_CACHE_ENABLED=true
 
 # Cache TTL in seconds (default: 86400 = 24 hours)
-CACHE_TTL=86400
+LARAROI_CACHE_TTL=86400
 
 # ============================================
 # General Configuration
 # ============================================
 # API Timeout in seconds (default: 15)
-API_TIMEOUT=15
+LARAROI_API_TIMEOUT=15
 
 # VIES test mode (uses test service for development)
-VIES_TEST_MODE=false
+LARAROI_VIES_TEST_MODE=false
 
 # Provider order (comma-separated)
-PROVIDERS_ORDER=vies_soap,vies_rest,isvat
+LARAROI_PROVIDERS_ORDER=vies_soap,vies_rest,isvat
 
 # ============================================
 # Paid Providers (Optional)
 # ============================================
-VATLAYER_ENABLED=false
-VATLAYER_KEY=
+LARAROI_VATLAYER_ENABLED=false
+LARAROI_VATLAYER_KEY=
 
-VIESAPI_ENABLED=false
-VIESAPI_KEY=
-VIESAPI_SECRET=
-VIESAPI_IP=
+LARAROI_VIESAPI_ENABLED=false
+LARAROI_VIESAPI_KEY=
+LARAROI_VIESAPI_SECRET=
+LARAROI_VIESAPI_IP=
 
 # IsVAT
-ISVAT_USE_LIVE=false
+LARAROI_ISVAT_USE_LIVE=false
 
 # ============================================
 # Model Configuration (Optional)
 # ============================================
 # Custom model class (must implement VatVerificationModelInterface)
-# VAT_VERIFICATION_MODEL=\App\Models\CustomVatVerification::class
+# LARAROI_VAT_VERIFICATION_MODEL=\App\Models\CustomVatVerification::class
 ```
 
 #### Generic Shared Variables
@@ -82,10 +82,10 @@ The package uses **generic shared variables** between multiple packages:
 - `CERT_P12_PASSWORD` - Certificate password
 
 **API Keys:**
-- `VATLAYER_KEY` - API key for vatlayer.com
-- `VIESAPI_KEY` - API key for viesapi.eu
-- `VIESAPI_SECRET` - Secret for viesapi.eu (optional, second value)
-- `VIESAPI_IP` - IP for viesapi.eu whitelist (optional)
+- `LARAROI_VATLAYER_KEY` - API key for vatlayer.com
+- `LARAROI_VIESAPI_KEY` - API key for viesapi.eu
+- `LARAROI_VIESAPI_SECRET` - Secret for viesapi.eu (optional, second value)
+- `LARAROI_VIESAPI_IP` - IP for viesapi.eu whitelist (optional)
 
 This allows:
 - ✅ Using the same credentials in multiple packages
@@ -147,7 +147,7 @@ if ($result['is_valid']) {
 For maximum flexibility and minimal footprint, you can disable caching entirely:
 
 ```env
-CACHE_ENABLED=false
+LARAROI_CACHE_ENABLED=false
 ```
 
 With cache disabled:
@@ -207,7 +207,7 @@ class CustomVatVerification extends BaseVatVerification
 #### 3. Or via environment
 
 ```env
-VAT_VERIFICATION_MODEL=\App\Models\CustomVatVerification::class
+LARAROI_VAT_VERIFICATION_MODEL=\App\Models\CustomVatVerification::class
 ```
 
 #### 4. Customer Model (One-to-One Relationship)
@@ -407,7 +407,7 @@ composer test
 ## Important Notes
 
 1. **Cache Flexibility**:
-   - Cache can be enabled/disabled via `CACHE_ENABLED`
+   - Cache can be enabled/disabled via `LARAROI_CACHE_ENABLED`
    - Configurable TTL (default: 24 hours)
    - Three cache states: `fresh`, `cached`, `refreshed`
    - Disable cache for agnostic mode (minimal footprint)

@@ -1,0 +1,26 @@
+{
+    "release": "1.2.0",
+    "upgrade_base": "1.0.0",
+    "migrations": [
+        {
+            "name": "2025_01_01_000000_drop_legacy_larabill_vat_verifications_table.php",
+            "sha256": "70cd0ef931070215b7d7395b71d0491dc221604ff1beab3b15c63ca1a4cc82b0",
+            "in_base": false
+        },
+        {
+            "name": "2025_01_01_000001_create_vat_verifications_table.php",
+            "sha256": "8c6becc2725b94a18e489f911cf699fdbe342219f8a8031e6577f2a6fd7ab823",
+            "in_base": true
+        },
+        {
+            "name": "2026_07_03_000001_rename_vat_verifications_to_roi.php",
+            "sha256": "01c794e6e6cd6df17bfdde4f93a8c963034e946aa048ef0906aff3ec31680c8a",
+            "in_base": true
+        },
+        {
+            "name": "2026_07_03_000002_create_roi_verification_queries_table.php",
+            "sha256": "88db47c1fa9529e7984fd2dadd2caf6274615ea7e03d1f2977cb485090e42ec9",
+            "in_base": true
+        }
+    ]
+}

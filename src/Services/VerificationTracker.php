@@ -9,6 +9,7 @@ use Aichadigital\Lararoi\Contracts\VerificationTrackerInterface;
 use Aichadigital\Lararoi\Exceptions\TrackingDisabledException;
 use Aichadigital\Lararoi\Exceptions\UnknownConsumerException;
 use Aichadigital\Lararoi\Models\VerificationQuery;
+use Aichadigital\Lararoi\Support\LararoiConfig;
 use Aichadigital\Lararoi\ValueObjects\VerificationContext;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -227,7 +228,7 @@ class VerificationTracker implements VerificationTrackerInterface
      */
     protected function trackingEnabled(): bool
     {
-        return (bool) config('lararoi.tracking.enabled', false);
+        return LararoiConfig::trackingEnabled();
     }
 
     /**
@@ -247,7 +248,7 @@ class VerificationTracker implements VerificationTrackerInterface
     /**
      * Build a fresh query for the configured tracking model.
      *
-     * @return Builder<Model>
+     * @return Builder<Model&VerificationQueryModelInterface>
      */
     protected function newQuery(): Builder
     {

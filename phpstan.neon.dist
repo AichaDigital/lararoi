@@ -10,3 +10,18 @@ parameters:
     tmpDir: build/phpstan
     checkOctaneCompatibility: true
     checkModelProperties: true
+    ignoreErrors:
+        # Larastan resolves "the config directory" against the Testbench
+        # skeleton, so the package's own config file looks like an env()
+        # call site outside config/. It is the config file: every env() of the
+        # package lives there and nowhere else (AID-1885 added the LARAROI_
+        # names with their deprecated fallbacks, hence no fixed count).
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            path: config/lararoi.php
+        # A shipped migration is immutable (STD-005, pinned by
+        # ShippedMigrationImmutabilityTest), so a newer PHPStan's view of its
+        # defensive `??` on Schema::getIndexes() rows cannot be fixed in place.
+        -
+            identifier: nullCoalesce.offset
+            path: database/migrations/2025_01_01_000000_drop_legacy_larabill_vat_verifications_table.php

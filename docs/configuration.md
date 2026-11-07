@@ -6,6 +6,18 @@ signature see `contracts.md`.
 
 ## Environment Variables
 
+### Naming and parsing
+
+Every variable carries the `LARAROI_` prefix. The unprefixed names of earlier releases (`CACHE_TTL`, `API_TIMEOUT`, `VATLAYER_KEY`, ...) are still read as a fallback when the prefixed one is not set, but they are **deprecated** and stop being read in 2.0: they collide with the host application's own variables, so a `CACHE_TTL` meant for the app's cache would silently drive lararoi's TTL. Rename them in your `.env`.
+
+A `config/lararoi.php` published by an earlier release keeps reading the unprefixed names it was written with; that keeps working. Re-publish (`php artisan vendor:publish --tag=lararoi-config --force`) when you want the prefixed names.
+
+Values are parsed where the package reads them, so `.env` strings are fine:
+
+- **Integers** (`LARAROI_CACHE_TTL`, `LARAROI_API_TIMEOUT`): `3600` or `"3600"`. Anything else (`24h`, `12.5`, a negative TTL, a timeout of 0) throws `InvalidConfigurationException` naming the key, never the value.
+- **Booleans** (`*_ENABLED`, `LARAROI_VIES_TEST_MODE`, `LARAROI_ISVAT_USE_LIVE`): `true`/`false`, `1`/`0`, `on`/`off`, `yes`/`no`. Any other value keeps the 1.x reading (PHP truthiness: a non-empty string is on) and logs a warning once; 2.0 will reject it.
+- An empty value means "not set" and yields the default.
+
 ### Cache Configuration
 
 The package provides a flexible caching system that can be fully customized or disabled:
@@ -14,21 +26,21 @@ The package provides a flexible caching system that can be fully customized or d
 # Enable/disable caching (default: true)
 # - true: Cache verifications in memory (Laravel Cache) and database
 # - false: Most agnostic mode - just return verification data without caching
-CACHE_ENABLED=true
+LARAROI_CACHE_ENABLED=true
 
 # Cache time to live in seconds (default: 86400 = 24 hours)
 # When cache expires, the service will re-query the provider and save new data
-CACHE_TTL=86400
+LARAROI_CACHE_TTL=86400
 ```
 
 **Cache Behavior:**
 
-- **Cache Enabled (`CACHE_ENABLED=true`)**:
+- **Cache Enabled (`LARAROI_CACHE_ENABLED=true`)**:
   - First verification returns `cache_status: 'fresh'`
   - Subsequent calls return `cache_status: 'cached'`
   - After TTL expiration, returns `cache_status: 'refreshed'`
 
-- **Cache Disabled (`CACHE_ENABLED=false`)**:
+- **Cache Disabled (`LARAROI_CACHE_ENABLED=false`)**:
   - Always queries the API directly
   - No database persistence
   - Always returns `cache_status: 'fresh'`
@@ -44,11 +56,11 @@ the model here instead of renaming lararoi's tables (the table names are fixed).
 ```env
 # Cache model (must implement VatVerificationModelInterface)
 # Default: \Aichadigital\Lararoi\Models\VatVerification::class
-# VAT_VERIFICATION_MODEL=\App\Models\CustomVatVerification::class
+# LARAROI_VAT_VERIFICATION_MODEL=\App\Models\CustomVatVerification::class
 
 # Tracking model (must implement VerificationQueryModelInterface)
 # Default: \Aichadigital\Lararoi\Models\VerificationQuery::class
-# VERIFICATION_QUERY_MODEL=\App\Models\CustomVerificationQuery::class
+# LARAROI_VERIFICATION_QUERY_MODEL=\App\Models\CustomVerificationQuery::class
 ```
 
 **Example:**
@@ -114,31 +126,31 @@ consumer id. Recording for a consumer that is not listed throws
 
 ```env
 # API timeout in seconds (default: 15)
-API_TIMEOUT=15
+LARAROI_API_TIMEOUT=15
 
 # VIES test mode (uses European Commission test service)
-VIES_TEST_MODE=false
+LARAROI_VIES_TEST_MODE=false
 
 # Provider order (comma-separated)
 # Default: vies_soap,vies_rest,isvat
-PROVIDERS_ORDER=vies_soap,vies_rest,isvat
+LARAROI_PROVIDERS_ORDER=vies_soap,vies_rest,isvat
 ```
 
 ### Paid Providers
 
 ```env
 # vatlayer.com (100 queries/month free, then paid)
-VATLAYER_ENABLED=false
-VATLAYER_KEY=your_api_key_here
+LARAROI_VATLAYER_ENABLED=false
+LARAROI_VATLAYER_KEY=your_api_key_here
 
 # viesapi.eu (free test plan, then paid)
-VIESAPI_ENABLED=false
-VIESAPI_KEY=your_api_key_here
-VIESAPI_SECRET=your_secret_here  # Second value if provided
-VIESAPI_IP=188.34.128.203      # IP for whitelist/configuration
+LARAROI_VIESAPI_ENABLED=false
+LARAROI_VIESAPI_KEY=your_api_key_here
+LARAROI_VIESAPI_SECRET=your_secret_here  # Second value if provided
+LARAROI_VIESAPI_IP=188.34.128.203      # IP for whitelist/configuration
 
 # isvat.eu (free, 100/month limit)
-ISVAT_USE_LIVE=false  # true for real-time queries
+LARAROI_ISVAT_USE_LIVE=false  # true for real-time queries
 ```
 
 
@@ -196,7 +208,7 @@ No API key required, but has a limit of 100 queries/month.
 
 ```env
 # Use real-time queries (without 14-day cache)
-ISVAT_USE_LIVE=false
+LARAROI_ISVAT_USE_LIVE=false
 ```
 
 ### vatlayer.com (Paid)
@@ -207,8 +219,8 @@ Requires API key. Free plan: 100 queries/month.
 2. Get API key
 3. Configure in `.env`:
    ```env
-   VATLAYER_ENABLED=true
-   VATLAYER_KEY=your_api_key
+   LARAROI_VATLAYER_ENABLED=true
+   LARAROI_VATLAYER_KEY=your_api_key
    ```
 
 ### viesapi.eu (Paid)
@@ -219,10 +231,10 @@ Requires API key. Free test plan available.
 2. Get API key and secret (if provided)
 3. Configure in `.env`:
    ```env
-   VIESAPI_ENABLED=true
-   VIESAPI_KEY=your_api_key
-   VIESAPI_SECRET=your_secret  # Optional, if provided
-   VIESAPI_IP=188.34.128.203 # Optional, IP for whitelist
+   LARAROI_VIESAPI_ENABLED=true
+   LARAROI_VIESAPI_KEY=your_api_key
+   LARAROI_VIESAPI_SECRET=your_secret  # Optional, if provided
+   LARAROI_VIESAPI_IP=188.34.128.203 # Optional, IP for whitelist
    ```
 
 
@@ -265,42 +277,42 @@ This command shows:
 # ============================================
 
 # Cache Configuration
-CACHE_ENABLED=true
-CACHE_TTL=86400
+LARAROI_CACHE_ENABLED=true
+LARAROI_CACHE_TTL=86400
 
 # API Timeout (in seconds)
-API_TIMEOUT=15
+LARAROI_API_TIMEOUT=15
 
 # Providers Order (comma-separated)
-PROVIDERS_ORDER=vies_soap,vies_rest,isvat
+LARAROI_PROVIDERS_ORDER=vies_soap,vies_rest,isvat
 
 # ============================================
 # VIES Configuration
 # ============================================
-VIES_TEST_MODE=false
+LARAROI_VIES_TEST_MODE=false
 
 # ============================================
 # Paid Providers (Optional)
 # ============================================
 
 # Vatlayer
-VATLAYER_ENABLED=false
-VATLAYER_KEY=
+LARAROI_VATLAYER_ENABLED=false
+LARAROI_VATLAYER_KEY=
 
 # ViesAPI
-VIESAPI_ENABLED=false
-VIESAPI_KEY=
-VIESAPI_SECRET=
-VIESAPI_IP=
+LARAROI_VIESAPI_ENABLED=false
+LARAROI_VIESAPI_KEY=
+LARAROI_VIESAPI_SECRET=
+LARAROI_VIESAPI_IP=
 
 # IsVAT
-ISVAT_USE_LIVE=false
+LARAROI_ISVAT_USE_LIVE=false
 
 # ============================================
 # Model Configuration (Optional)
 # ============================================
-# VAT_VERIFICATION_MODEL=\App\Models\CustomVatVerification::class
-# VERIFICATION_QUERY_MODEL=\App\Models\CustomVerificationQuery::class
+# LARAROI_VAT_VERIFICATION_MODEL=\App\Models\CustomVatVerification::class
+# LARAROI_VERIFICATION_QUERY_MODEL=\App\Models\CustomVerificationQuery::class
 
 # ============================================
 # Tracking / Audit (Optional, off by default)
@@ -334,6 +346,6 @@ If a provider shows "Not available":
 
 ### Provider order not respected
 
-- Verify `PROVIDERS_ORDER` is correctly configured
+- Verify `LARAROI_PROVIDERS_ORDER` is correctly configured
 - Names must match exactly: `vies_rest`, `vies_soap`, etc.
 - Separate by commas without spaces: `vies_rest,vies_soap` (not `vies_rest, vies_soap`)
