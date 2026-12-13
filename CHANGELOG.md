@@ -2,7 +2,7 @@
 
 All notable changes to `lararoi` will be documented in this file.
 
-## [Unreleased]
+## [v1.3.0] - 2026-12-13
 
 ### Changed
 
