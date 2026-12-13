@@ -6,7 +6,7 @@
 [![Coverage](https://gitlab.castris.com/aichadigital/lararoi/badges/main/coverage.svg?style=flat-square)](https://gitlab.castris.com/aichadigital/lararoi/-/pipelines)
 [![PHPStan level 5](https://img.shields.io/badge/PHPStan-level%205-green.svg?style=flat-square&logo=php)](https://phpstan.org/)
 [![PHP Version](https://img.shields.io/packagist/php-v/aichadigital/lararoi.svg?style=flat-square&logo=php)](https://packagist.org/packages/aichadigital/lararoi)
-[![Laravel Version](https://img.shields.io/badge/Laravel-12.x%20%7C%2013.x-red.svg?style=flat-square&logo=laravel)](https://laravel.com)
+[![Laravel Version](https://img.shields.io/badge/Laravel-12.77%2B%20%7C%2013.46%2B-red.svg?style=flat-square&logo=laravel)](https://laravel.com)
 [![License](https://img.shields.io/packagist/l/aichadigital/lararoi.svg?style=flat-square)](https://packagist.org/packages/aichadigital/lararoi)
 <!-- AI-BADGES:END -->
 
@@ -40,7 +40,7 @@ The verification model is provider-agnostic (VIES SOAP/REST, isvat, viesapi, vat
 ## Requirements
 
 - PHP 8.3+
-- Laravel 12+
+- Laravel 12.77+ or 13.46+
 
 ## Installation
 
