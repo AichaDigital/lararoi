@@ -4,7 +4,13 @@ All notable changes to `lararoi` will be documented in this file.
 
 ## [Unreleased]
 
-Targets **v1.2.0** (minor): adds public surface — `Support\LararoiConfig`, `Exceptions\InvalidConfigurationException` and the `LARAROI_` environment variable names. No schema change; configs published by v0.5.0 and v1.0.0 keep working unchanged.
+### Changed
+
+- **Minimum framework versions raised to Laravel 12.77 and Laravel 13.46: `illuminate/*` is now `^12.77||^13.46`.** Reason: advisory PKSA-t3j2-z489-s8s7 (GHSA-4829-mfp9-g3rr, operator injection in the two-argument form of `whereRelation()`, `wherePivot()` and `whereNot()`) affects `laravel/framework` below 12.77.0 on the 12.x line and below 13.46.0 on the 13.x line. Both Laravel lines stay supported and tested. Applications on an older Laravel release must update the framework within their line; until they do, Composer keeps resolving v1.2.0. No API, schema or configuration change. (AID-2550)
+
+## [v1.2.0] - 2026-11-07
+
+Minor: adds public surface — `Support\LararoiConfig`, `Exceptions\InvalidConfigurationException` and the `LARAROI_` environment variable names. No schema change; configs published by v0.5.0 and v1.0.0 keep working unchanged.
 
 ### Fixed
 - **A `config/lararoi.php` published by an older release keeps working after `composer update` + `php artisan migrate`, with no re-publish** (AID-1885, CONSTITUTION §13.5). Every `lararoi.*` read now carries its own default at the read point: the per-consumer mapper read gained an explicit `null` default, and `lararoi:dev:list-providers` shows the order the provider manager actually resolved instead of an empty list when `providers_order` is absent. Retired keys (`logging`, `models.vat_verification.primary_key`/`foreign_key`) are ignored.

@@ -18,7 +18,7 @@ never reimplement the domain (ADR-001, ADR-002).
 | Version | v1.0.1 |
 | License | **MIT** |
 | PHP | `^8.3` |
-| Laravel | 12+ (`illuminate/* ^12.0 \|\| ^13.0`) |
+| Laravel | 12.77+ or 13.46+ (`illuminate/* ^12.77 \|\| ^13.46`, AID-2550) |
 | Testing / quality | Pest, PHPStan level 5, Laravel Pint |
 
 ## Architecture (the real one)
